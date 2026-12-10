@@ -363,6 +363,7 @@ module Grape
     def self.root(plural, singular = nil)
       @collection_root = plural
       @root = singular
+      @root_element_cache = nil
     end
 
     # This allows you to present a collection of objects.
@@ -442,14 +443,15 @@ module Grape
       @present_collection ||= nil
       if objects.respond_to?(:to_ary) && !@present_collection
         root_element = root_element(:collection_root)
-        inner = objects.to_ary.map { |object| new(object, options.reverse_merge(collection: true)).presented }
+        collection_options = options.reverse_merge(collection: true)
+        inner = objects.to_ary.map { |object| new(object, collection_options).presented }
       else
         objects = { @collection_name => objects } if @present_collection
         root_element = root_element(:root)
         inner = new(objects, options).presented
       end
 
-      root_element = options[:root] if options.key?(:root)
+      root_element = options.fetch(:root, root_element)
 
       root_element ? { root_element => inner } : inner
     end
@@ -457,12 +459,11 @@ module Grape
     # This method returns the entity's root or collection root node, or its parent's
     # @param root_type: either :collection_root or just :root
     def self.root_element(root_type)
-      instance_variable = "@#{root_type}"
-      if instance_variable_defined?(instance_variable) && instance_variable_get(instance_variable)
-        instance_variable_get(instance_variable)
-      elsif superclass.respond_to? :root_element
-        superclass.root_element(root_type)
-      end
+      cache = @root_element_cache ||= {}
+      return cache[root_type] if cache.key?(root_type)
+
+      cache[root_type] = instance_variable_get("@#{root_type}") ||
+                         (superclass.root_element(root_type) if superclass.respond_to?(:root_element))
     end
 
     def presented
@@ -581,9 +582,9 @@ module Grape
     end
 
     def symbol_to_proc_wrapper?(block)
-      params = block.parameters
-
       return false unless block.lambda? && block.source_location.nil?
+
+      params = block.parameters
       return false unless params.size >= 2
 
       params[0].first == :req && params[1].first == :rest
@@ -610,7 +611,7 @@ module Grape
     def is_defined_in_entity?(attribute)
       return false unless respond_to?(attribute, true)
 
-      ancestors = self.class.ancestors
+      ancestors = @entity_ancestors ||= self.class.ancestors
       ancestors.index(Grape::Entity) > ancestors.index(method(attribute).owner)
     end
 

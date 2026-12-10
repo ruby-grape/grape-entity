@@ -1,22 +1,25 @@
 # frozen_string_literal: true
 
-require 'forwardable'
-
 module Grape
   class Entity
     class Options
-      extend Forwardable
-
       attr_reader :opts_hash
 
-      def_delegators :opts_hash, :dig, :key?, :fetch, :[], :empty?
+      def [](key) = @opts_hash[key]
+
+      def key?(key) = @opts_hash.key?(key)
+
+      def fetch(...) = @opts_hash.fetch(...)
+
+      def dig(*keys) = @opts_hash.dig(*keys)
+
+      def empty? = @opts_hash.empty?
 
       def initialize(opts_hash = {})
         @opts_hash = opts_hash
         @has_only = !opts_hash[:only].nil?
         @has_except = !opts_hash[:except].nil?
         @for_nesting_cache = {}
-        @should_return_key_cache = {}
       end
 
       def merge(new_opts)
@@ -59,7 +62,14 @@ module Grape
       end
 
       def for_nesting(key)
+        return self if nestable_options_unchanged?
+
         @for_nesting_cache[key] ||= build_for_nesting(key)
+      end
+
+      def nestable_options_unchanged?
+        !@has_only && !@has_except &&
+          !@opts_hash.key?(:collection) && !@opts_hash.key?(:root) && !@opts_hash.key?(:attr_path)
       end
 
       def only_fields(for_key = nil)

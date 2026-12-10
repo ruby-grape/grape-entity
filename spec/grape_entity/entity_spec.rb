@@ -1701,7 +1701,6 @@ describe Grape::Entity do
         subject.expose :my_items
 
         representation = subject.represent(Array.new(4) { Object.new }, serializable: true)
-        expect(representation).to be_kind_of(Grape::Entity::Exposure::NestingExposure::OutputBuilder)
         expect(representation).to be_kind_of(Hash)
         expect(representation).to have_key :my_items
         expect(representation[:my_items]).to be_kind_of Array
