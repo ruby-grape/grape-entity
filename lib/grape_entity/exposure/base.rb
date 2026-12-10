@@ -89,7 +89,9 @@ module Grape
           return unless valid?(entity)
 
           output = value(entity, options)
-          output.blank? && !@default_value.nil? ? @default_value : output
+          return output if @default_value.nil?
+
+          output.blank? ? @default_value : output
         end
 
         def should_return_key?(options)

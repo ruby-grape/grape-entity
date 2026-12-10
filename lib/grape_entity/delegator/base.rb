@@ -15,8 +15,9 @@ module Grape
         end
 
         def accepts_options?
-          # Why not `arity > 1`? It might be negative https://ruby-doc.org/core-2.6.6/Method.html#method-i-arity
-          method(:delegate).arity != 1
+          # LLM: delegate's arity is constant per delegator class, so compute it once
+          # instead of allocating a Method on every field lookup.
+          @accepts_options ||= method(:delegate).arity != 1
         end
       end
     end

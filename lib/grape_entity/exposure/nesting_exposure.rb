@@ -115,14 +115,55 @@ module Grape
 
         def map_entity_exposures(entity, options)
           new_options = nesting_options_for(options)
-          output = OutputBuilder.new(entity)
+          # LLM: OutputBuilder (a SimpleDelegator) is slower than a plain hash, so build the output
+          # directly and return a Hash or Array exactly like OutputBuilder#output does.
+          output_hash = {}
+          output_collection = []
 
-          normalized_exposures(entity, new_options).each_with_object(output) do |exposure, out|
-            exposure.with_attr_path(entity, new_options) do
-              result = yield(exposure, new_options)
-              out.add(exposure, result)
+          # LLM: on the common (non deep-complex) path filter and map in one pass,
+          # so each exposure is wrapped in with_attr_path once instead of twice.
+          if deep_complex_nesting?(entity)
+            normalized_exposures(entity, new_options).each do |exposure|
+              exposure.with_attr_path(entity, new_options) do
+                store_exposure_result(output_hash, output_collection, exposure, yield(exposure, new_options), entity)
+              end
+            end
+          else
+            nested_exposures.each do |exposure|
+              exposure.with_attr_path(entity, new_options) do
+                next unless exposure.should_expose?(entity, new_options)
+
+                store_exposure_result(output_hash, output_collection, exposure, yield(exposure, new_options), entity)
+              end
             end
           end
+
+          if output_collection.empty?
+            output_hash
+          else
+            output_collection << output_hash unless output_hash.empty?
+            output_collection.flatten!
+            output_collection
+          end
+        end
+
+        def store_exposure_result(output_hash, output_collection, exposure, result, entity)
+          # Save a result array in collections' array if it should be merged
+          if result.is_a?(Array) && exposure.for_merge
+            output_collection << result
+          elsif exposure.for_merge
+            # If we have a hash which should be merged - save it without a key (merge)
+            return if result.nil?
+
+            output_hash.merge!(result, &merge_strategy(exposure.for_merge))
+          else
+            output_hash[exposure.key(entity)] = result
+          end
+        end
+
+        # In case if we want to solve collisions providing lambda to :merge option
+        def merge_strategy(for_merge)
+          for_merge.respond_to?(:call) ? for_merge : -> {}
         end
       end
     end
