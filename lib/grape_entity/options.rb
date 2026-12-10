@@ -5,8 +5,6 @@ module Grape
     class Options
       attr_reader :opts_hash
 
-      # LLM: plain delegation to @opts_hash; def_delegators added a forwardable
-      # frame on every options lookup.
       def [](key) = @opts_hash[key]
 
       def key?(key) = @opts_hash.key?(key)
@@ -69,7 +67,6 @@ module Grape
         @for_nesting_cache[key] ||= build_for_nesting(key)
       end
 
-      # LLM: keys that for_nesting changes; if none present the nested options are identical to these
       def nestable_options_unchanged?
         !@has_only && !@has_except &&
           !@opts_hash.key?(:collection) && !@opts_hash.key?(:root) && !@opts_hash.key?(:attr_path)

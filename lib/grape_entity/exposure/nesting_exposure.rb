@@ -115,13 +115,9 @@ module Grape
 
         def map_entity_exposures(entity, options)
           new_options = nesting_options_for(options)
-          # LLM: OutputBuilder (a SimpleDelegator) is slower than a plain hash, so build the output
-          # directly and return a Hash or Array exactly like OutputBuilder#output does.
           output_hash = {}
           output_collection = []
 
-          # LLM: on the common (non deep-complex) path filter and map in one pass,
-          # so each exposure is wrapped in with_attr_path once instead of twice.
           if deep_complex_nesting?(entity)
             normalized_exposures(entity, new_options).each do |exposure|
               exposure.with_attr_path(entity, new_options) do
