@@ -2,6 +2,7 @@
 
 #### Fixes
 
+* Document how strings and symbols are used as root keys in Ruby representations - [@Alind1007](https://github.com/Alind1007).
 * [#411](https://github.com/ruby-grape/grape-entity/pull/411): Fix CI on Ruby 3.0 (pin `json` below 3.0, `git` below 6, newer RuboCop directives), add Ruby 4.0 to the test matrix - [@numbata](https://github.com/numbata).
 * Your contribution here.
 
