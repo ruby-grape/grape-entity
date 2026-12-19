@@ -431,7 +431,7 @@ module Grape
     # @param options [Hash] Options that will be passed through to each entity
     #   representation.
     #
-    # @option options :root [String or false] override the default root name set for the entity.
+    # @option options :root [String, Symbol, nil, false] override the default root name set for the entity.
     #   Pass nil or false to represent the object or objects with no root name
     #   even if one is defined for the entity.
     # @option options :serializable [true or false] when true a serializable Hash will be returned
