@@ -186,7 +186,7 @@ end
 #### Collection Exposure
 
 Use `root(plural, singular = nil)` to expose an object or a collection of objects with a root key.
-The root key may be given as a String or a Symbol. The Ruby hash returned by `represent` always uses a Symbol root key, like keys declared with `expose`, so `root 'users'` and `root :users` produce the same result.
+The root key may be given as a String or a Symbol. The Ruby hash returned by `represent` always uses a Symbol root key, like static `expose` keys, so `root 'users'` and `root :users` produce the same result.
 The `root:` option of Grape's `present` is applied by Grape itself and keeps the type you pass.
 
 ```ruby
