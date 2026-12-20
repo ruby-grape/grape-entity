@@ -450,7 +450,7 @@ There are also times when, rather than displaying an attribute with a `null` val
 }
 ```
 
-In order to turn on this behavior for an as-exposure basis, the option `expose_nil` can be used. By default, `expose_nil` is considered to be `true`, meaning that `nil` values will be represented in JSON as `null`. If `false` is provided, then attributes with `nil` values will be omitted from the resulting JSON completely.
+In order to turn on this behavior for an as-exposure basis, the option `expose_nil` can be used. By default, `expose_nil` is considered to be `true`, meaning that `nil` values will be represented in JSON as `null`. If `false` is provided, then attributes with `nil` values will be omitted from the resulting JSON completely. If the entity defines a method for the exposed attribute, its return value determines whether the attribute is omitted.
 
 ```ruby
 module  Entities

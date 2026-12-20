@@ -115,6 +115,20 @@ describe Grape::Entity do
           end
 
           context 'when expose_nil option is false' do
+            it 'checks the entity method even if the object has no matching attribute' do
+              subject.expose(:label, expose_nil: false)
+              subject.define_method(:label) { 'computed' }
+
+              expect(subject.represent(model).serializable_hash).to eq(label: 'computed')
+            end
+
+            it 'omits a nil entity method even when the object has a value' do
+              subject.expose(:c, expose_nil: false)
+              subject.define_method(:c) { nil }
+
+              expect(subject.represent(model).serializable_hash).to eq({})
+            end
+
             it 'does not expose nil attributes' do
               subject.expose(:a, expose_nil: false)
               subject.expose(:b, expose_nil: false)
