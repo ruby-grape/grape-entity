@@ -19,7 +19,7 @@ describe Grape::Entity, '.symbolize_root_keys' do
     before { described_class.symbolize_root_keys = nil }
 
     it 'returns the root key as declared' do
-      expect { string_entity.represent(Object.new) }.to output(/DEPRECATED/).to_stderr
+      expect { string_entity.represent(Object.new) }.to output(/DEPRECATION WARNING/).to_stderr
       expect(symbol_entity.represent(Object.new).keys).to eq [:thing]
     end
 
@@ -30,14 +30,37 @@ describe Grape::Entity, '.symbolize_root_keys' do
       end
     end
 
-    it 'warns once per process on the first String root and names the setting' do
+    it 'warns once per entity and root key, and names the setting' do
       expect { string_entity.represent(Object.new) }.to output(/symbolize_root_keys = true/).to_stderr
       expect { string_entity.represent(Object.new) }.not_to output.to_stderr
+      expect { string_entity.represent([Object.new]) }.to output(/'things'/).to_stderr
       expect { string_entity.represent([Object.new]) }.not_to output.to_stderr
     end
 
+    it 'warns separately for each entity with a String root' do
+      other_entity = Class.new(described_class) { root 'things', 'thing' }
+      expect { string_entity.represent(Object.new) }.to output(/thing/).to_stderr
+      expect { other_entity.represent(Object.new) }.to output(/thing/).to_stderr
+    end
+
     it 'warns for a String root override' do
-      expect { symbol_entity.represent(Object.new, root: 'foo') }.to output(/DEPRECATED/).to_stderr
+      expect { symbol_entity.represent(Object.new, root: 'foo') }.to output(/DEPRECATION WARNING/).to_stderr
+    end
+
+    it 'raises for every offending entity when the deprecator is set to raise' do
+      original = Grape::Entity.deprecator.behavior
+      Grape::Entity.deprecator.behavior = :raise
+      other_entity = Class.new(described_class) { root 'things', 'thing' }
+      expect { string_entity.represent(Object.new) }.to raise_error(ActiveSupport::DeprecationException, /symbolize_root_keys/)
+      expect { other_entity.represent(Object.new) }.to raise_error(ActiveSupport::DeprecationException)
+    ensure
+      Grape::Entity.deprecator.behavior = original
+    end
+
+    it 'can be silenced through the deprecator' do
+      expect do
+        Grape::Entity.deprecator.silence { string_entity.represent(Object.new) }
+      end.not_to output.to_stderr
     end
 
     it 'does not warn for Symbol roots, a disabled root or an entity without a root' do

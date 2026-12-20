@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'active_support/version'
+require 'active_support/deprecation'
 require 'active_support/core_ext/string/inflections'
 require 'active_support/core_ext/hash/reverse_merge'
 require 'active_support/core_ext/object/try'
