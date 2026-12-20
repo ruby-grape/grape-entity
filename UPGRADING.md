@@ -8,6 +8,11 @@ Checks such as `result.is_a?(Grape::Entity::Exposure::NestingExposure::OutputBui
 
 See [#408](https://github.com/ruby-grape/grape-entity/pull/408) for more information.
 
+`represent` now always returns the root key as a `Symbol`, whether the root is declared with `root 'users', 'user'`, `root :users, :user` or passed as `represent(obj, root: 'users')`. Previously a `String` root was returned as a `String`.
+JSON output is unchanged. Code that reads the Ruby hash directly must switch from `representation['users']` to `representation[:users]`.
+
+See [#416](https://github.com/ruby-grape/grape-entity/pull/416) for more information.
+
 ### Upgrading to >= 1.1.0
 
 `multi_json` gem is no longer a runtime dependency. Applications that relied on a configured `MultiJson` adapter should add it to their own `Gemfile`.

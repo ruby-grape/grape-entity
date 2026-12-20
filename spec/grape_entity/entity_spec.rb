@@ -1728,8 +1728,8 @@ describe Grape::Entity do
           it 'allows a root element name to be specified' do
             representation = subject.represent(Object.new)
             expect(representation).to be_kind_of Hash
-            expect(representation).to have_key 'thing'
-            expect(representation['thing']).to be_kind_of(subject)
+            expect(representation).to have_key :thing
+            expect(representation[:thing]).to be_kind_of(subject)
           end
         end
 
@@ -1737,10 +1737,10 @@ describe Grape::Entity do
           it 'allows a root element name to be specified' do
             representation = subject.represent(Array.new(4) { Object.new })
             expect(representation).to be_kind_of Hash
-            expect(representation).to have_key 'things'
-            expect(representation['things']).to be_kind_of Array
-            expect(representation['things'].size).to eq 4
-            expect(representation['things'].grep_v(subject)).to be_empty
+            expect(representation).to have_key :things
+            expect(representation[:things]).to be_kind_of Array
+            expect(representation[:things].size).to eq 4
+            expect(representation[:things].grep_v(subject)).to be_empty
           end
         end
 
@@ -1754,10 +1754,10 @@ describe Grape::Entity do
           it 'can use a different name' do
             representation = subject.represent(Array.new(4) { Object.new }, root: 'others')
             expect(representation).to be_kind_of Hash
-            expect(representation).to have_key 'others'
-            expect(representation['others']).to be_kind_of Array
-            expect(representation['others'].size).to eq 4
-            expect(representation['others'].grep_v(subject)).to be_empty
+            expect(representation).to have_key :others
+            expect(representation[:others]).to be_kind_of Array
+            expect(representation[:others].size).to eq 4
+            expect(representation[:others].grep_v(subject)).to be_empty
           end
         end
       end
@@ -1767,16 +1767,46 @@ describe Grape::Entity do
           subject.root :things, :thing
         end
 
-        it 'preserves the singular symbol for a single object' do
+        it 'uses the singular symbol for a single object' do
           expect(subject.represent(Object.new).keys).to eq [:thing]
         end
 
-        it 'preserves the plural symbol for a collection' do
+        it 'uses the plural symbol for a collection' do
           expect(subject.represent([Object.new]).keys).to eq [:things]
         end
 
-        it 'preserves a symbol passed as a root override' do
+        it 'uses a symbol passed as a root override' do
           expect(subject.represent(Object.new, root: :foo).keys).to eq [:foo]
+        end
+
+        it 'uses a symbol root override for a collection' do
+          representation = subject.represent([Object.new, Object.new], root: :foo)
+          expect(representation.keys).to eq [:foo]
+          expect(representation[:foo].size).to eq 2
+          expect(representation[:foo].grep_v(subject)).to be_empty
+        end
+      end
+
+      context 'with string and symbol root keys' do
+        it 'returns the same symbol key for both' do
+          string_entity = Class.new(Grape::Entity) { root 'things', 'thing' }
+          symbol_entity = Class.new(Grape::Entity) { root :things, :thing }
+
+          expect(string_entity.represent(Object.new).keys).to eq symbol_entity.represent(Object.new).keys
+          expect(string_entity.represent([Object.new]).keys).to eq symbol_entity.represent([Object.new]).keys
+        end
+
+        it 'returns a symbol key for a string root override' do
+          subject.root :things, :thing
+          expect(subject.represent(Object.new, root: 'foo').keys).to eq [:foo]
+        end
+
+        it 'merges output of entities declared with different key types under one key' do
+          string_entity = Class.new(Grape::Entity) { root 'users', 'user' }
+          symbol_entity = Class.new(Grape::Entity) { root :users, :user }
+
+          merged = string_entity.represent([Object.new]).merge(symbol_entity.represent([Object.new]))
+          expect(merged.keys).to eq [:users]
         end
       end
 
@@ -1789,8 +1819,8 @@ describe Grape::Entity do
           it 'allows a root element name to be specified' do
             representation = subject.represent(Object.new)
             expect(representation).to be_kind_of Hash
-            expect(representation).to have_key 'thing'
-            expect(representation['thing']).to be_kind_of(subject)
+            expect(representation).to have_key :thing
+            expect(representation[:thing]).to be_kind_of(subject)
           end
         end
 
@@ -1819,10 +1849,10 @@ describe Grape::Entity do
           it 'allows a root element name to be specified' do
             representation = subject.represent(Array.new(4) { Object.new })
             expect(representation).to be_kind_of Hash
-            expect(representation).to have_key('things')
-            expect(representation['things']).to be_kind_of Array
-            expect(representation['things'].size).to eq 4
-            expect(representation['things'].grep_v(subject)).to be_empty
+            expect(representation).to have_key :things
+            expect(representation[:things]).to be_kind_of Array
+            expect(representation[:things].size).to eq 4
+            expect(representation[:things].grep_v(subject)).to be_empty
           end
         end
       end
@@ -1836,18 +1866,18 @@ describe Grape::Entity do
           child_class = Class.new(subject)
           representation = child_class.represent(Object.new)
           expect(representation).to be_kind_of Hash
-          expect(representation).to have_key 'thing'
-          expect(representation['thing']).to be_kind_of(child_class)
+          expect(representation).to have_key :thing
+          expect(representation[:thing]).to be_kind_of(child_class)
         end
 
         it 'inherits array root root' do
           child_class = Class.new(subject)
           representation = child_class.represent(Array.new(4) { Object.new })
           expect(representation).to be_kind_of Hash
-          expect(representation).to have_key('things')
-          expect(representation['things']).to be_kind_of Array
-          expect(representation['things'].size).to eq 4
-          expect(representation['things'].grep_v(child_class)).to be_empty
+          expect(representation).to have_key :things
+          expect(representation[:things]).to be_kind_of Array
+          expect(representation[:things].size).to eq 4
+          expect(representation[:things].grep_v(child_class)).to be_empty
         end
       end
     end
