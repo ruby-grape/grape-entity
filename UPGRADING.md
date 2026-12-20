@@ -11,7 +11,7 @@ See [#408](https://github.com/ruby-grape/grape-entity/pull/408) for more informa
 `represent` now always returns the root key as a `Symbol`, whether the root is declared with `root 'users', 'user'`, `root :users, :user` or passed as `represent(obj, root: 'users')`. Previously a `String` root was returned as a `String`.
 
 Code that reads the Ruby hash directly must switch from `representation['users']` to `representation[:users]`.
-Serialized JSON is unchanged on its own, but code that merges the result into a hash keyed by the `String` (for example `{ 'users' => [] }.merge(Entity.represent(...))`, or `body('users' => ...)` followed by `present ..., with: Entity` in Grape) now ends up with both `'users'` and `:users`. `json` 3.x raises `JSON::GeneratorError` on such duplicate keys, `json` 2.x emits them twice. Use the `Symbol` key on your side as well.
+Serialized JSON is unchanged on its own, but code that merges the result into a hash keyed by the `String` (for example `{ 'users' => [] }.merge(Entity.represent(...))`, or `body('users' => ...)` followed by `present ..., with: Entity` in Grape) now ends up with both `'users'` and `:users`. `json` 3.1+ raises `JSON::GeneratorError` on such duplicate keys, `json` 2.x emits them twice. Use the `Symbol` key on your side as well.
 The `root:` option of Grape's `present` is applied by Grape, not by Grape Entity, and keeps the type you pass.
 
 See [#416](https://github.com/ruby-grape/grape-entity/pull/416) for more information.
