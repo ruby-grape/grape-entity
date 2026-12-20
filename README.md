@@ -515,11 +515,22 @@ end
 
 #### Documentation
 
-Expose documentation with the field. Gets bubbled up when used with Grape and various API documentation systems.
+Use `documentation:` to attach metadata to an exposed field. The entity class's `.documentation`
+method returns that metadata keyed by the exposed field name.
 
 ```ruby
-expose :text, documentation: { type: "String", desc: "Status update text." }
+class StatusEntity < Grape::Entity
+  expose :text, documentation: { type: String, desc: "Status update text.", required: true }
+end
+
+StatusEntity.documentation
+# => { text: { type: String, desc: "Status update text.", required: true } }
 ```
+
+Grape Entity doesn't validate or coerce values based on this metadata. The library that reads
+`.documentation`, such as a Grape documentation adapter, decides which metadata keys it uses.
+Presenting a nested entity with `using:` does not copy that entity's field metadata into the
+parent's `.documentation`.
 
 ### Options Hash
 
