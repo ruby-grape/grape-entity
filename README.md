@@ -134,6 +134,8 @@ Don't derive your model classes from `Grape::Entity`, expose them using a presen
 expose :replies, using: API::Entities::Status, as: :responses
 ```
 
+On `expose`, `with:` is an alias for `using:`. In this example, changing `using:` to `with:` still presents each reply with `API::Entities::Status`.
+
 Presenter classes can also be specified in string format, which helps with circular dependencies.
 
 ```ruby
