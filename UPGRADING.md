@@ -8,10 +8,11 @@ Checks such as `result.is_a?(Grape::Entity::Exposure::NestingExposure::OutputBui
 
 See [#408](https://github.com/ruby-grape/grape-entity/pull/408) for more information.
 
-`represent` now always returns the root key as a `Symbol`, whether the root is declared with `root 'users', 'user'`, `root :users, :user` or passed as `represent(obj, root: 'users')`. Previously a `String` root was returned as a `String`.
+The root key of the Hash returned by `represent` is still returned as declared, but it will always be a `Symbol` in 2.0, whether the root is declared as `root 'users', 'user'`, `root :users, :user` or passed as `represent(obj, root: 'users')`.
+Until then, representing an entity with a `String` root prints a one-time deprecation warning. Set `Grape::Entity.symbolize_root_keys = true` to get Symbol keys now (and no warning), or `false` to keep `String` keys and silence the warning.
 
-Code that reads the Ruby hash directly must switch from `representation['users']` to `representation[:users]`.
-Serialized JSON is unchanged on its own, but code that merges the result into a hash keyed by the `String` (for example `{ 'users' => [] }.merge(Entity.represent(...))`, or `body('users' => ...)` followed by `present ..., with: Entity` in Grape) now ends up with both `'users'` and `:users`. `json` 3.1+ raises `JSON::GeneratorError` on such duplicate keys, `json` 2.x emits them twice. Use the `Symbol` key on your side as well.
+Code that reads the Ruby hash by a `String` root, such as `representation['users']`, has to switch to `representation[:users]` before the default changes.
+Serialized JSON is unchanged on its own, but code that merges the result into a hash keyed by the `String` (for example `{ 'users' => [] }.merge(Entity.represent(...))`, or `body('users' => ...)` followed by `present ..., with: Entity` in Grape) ends up with both `'users'` and `:users` once Symbols are used. `json` 3.1+ raises `JSON::GeneratorError` on such duplicate keys, `json` 2.x emits them twice.
 The `root:` option of Grape's `present` is applied by Grape, not by Grape Entity, and keeps the type you pass.
 
 See [#416](https://github.com/ruby-grape/grape-entity/pull/416) for more information.

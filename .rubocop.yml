@@ -50,7 +50,7 @@ Metrics/CyclomaticComplexity:
   Max: 13
 
 Metrics/ClassLength:
-  Max: 301
+  Max: 300
 
 Metrics/MethodLength:
   Max: 26

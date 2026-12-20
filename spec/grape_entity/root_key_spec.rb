@@ -1,0 +1,109 @@
+# frozen_string_literal: true
+
+require 'spec_helper'
+
+describe Grape::Entity, '.symbolize_root_keys' do
+  let(:string_entity) { Class.new(described_class) { root 'things', 'thing' } }
+  let(:symbol_entity) { Class.new(described_class) { root :things, :thing } }
+
+  around do |example|
+    original = described_class.symbolize_root_keys
+    Grape::Entity::RootKey.instance_variable_set(:@warned, false)
+    example.run
+  ensure
+    described_class.symbolize_root_keys = original
+  end
+
+  context 'when unset' do
+    before { described_class.symbolize_root_keys = nil }
+
+    it 'returns the root key as declared' do
+      expect { string_entity.represent(Object.new) }.to output(/DEPRECATED/).to_stderr
+      expect(symbol_entity.represent(Object.new).keys).to eq [:thing]
+    end
+
+    it 'keeps a String key for a single object and a collection' do
+      silence_stderr do
+        expect(string_entity.represent(Object.new).keys).to eq ['thing']
+        expect(string_entity.represent([Object.new]).keys).to eq ['things']
+      end
+    end
+
+    it 'warns once per process on the first String root and names the setting' do
+      expect { string_entity.represent(Object.new) }.to output(/symbolize_root_keys = true/).to_stderr
+      expect { string_entity.represent(Object.new) }.not_to output.to_stderr
+      expect { string_entity.represent([Object.new]) }.not_to output.to_stderr
+    end
+
+    it 'warns for a String root override' do
+      expect { symbol_entity.represent(Object.new, root: 'foo') }.to output(/DEPRECATED/).to_stderr
+    end
+
+    it 'does not warn for Symbol roots, a disabled root or an entity without a root' do
+      expect do
+        symbol_entity.represent(Object.new)
+        symbol_entity.represent(Object.new, root: :foo)
+        string_entity.represent(Object.new, root: false)
+        string_entity.represent(Object.new, root: nil)
+        Class.new(described_class).represent(Object.new)
+      end.not_to output.to_stderr
+    end
+  end
+
+  context 'when true' do
+    before { described_class.symbolize_root_keys = true }
+
+    it 'returns a Symbol key for String and Symbol declarations alike' do
+      expect(string_entity.represent(Object.new).keys).to eq [:thing]
+      expect(symbol_entity.represent(Object.new).keys).to eq [:thing]
+      expect(string_entity.represent([Object.new]).keys).to eq [:things]
+      expect(symbol_entity.represent([Object.new]).keys).to eq [:things]
+    end
+
+    it 'returns a Symbol key for String and Symbol overrides' do
+      expect(symbol_entity.represent(Object.new, root: 'foo').keys).to eq [:foo]
+      expect(string_entity.represent([Object.new, Object.new], root: :foo).keys).to eq [:foo]
+    end
+
+    it 'keeps the entity under the key' do
+      expect(string_entity.represent(Object.new)[:thing]).to be_kind_of string_entity
+      expect(string_entity.represent([Object.new])[:things].grep_v(string_entity)).to be_empty
+    end
+
+    it 'does not warn' do
+      expect { string_entity.represent(Object.new) }.not_to output.to_stderr
+    end
+
+    it 'still returns the bare object when the root is nil or false' do
+      expect(string_entity.represent(Object.new, root: nil)).to be_kind_of string_entity
+      expect(string_entity.represent([Object.new], root: false)).to all(be_kind_of(string_entity))
+    end
+
+    it 'leaves a root override that cannot become a Symbol as given' do
+      expect(string_entity.represent(Object.new, root: 1).keys).to eq [1]
+    end
+
+    it 'merges the output of String and Symbol declarations under one key' do
+      merged = string_entity.represent([Object.new]).merge(symbol_entity.represent([Object.new]))
+      expect(merged.keys).to eq [:things]
+    end
+  end
+
+  context 'when false' do
+    before { described_class.symbolize_root_keys = false }
+
+    it 'returns the root key as declared, without a warning' do
+      expect { string_entity.represent(Object.new) }.not_to output.to_stderr
+      expect(string_entity.represent(Object.new).keys).to eq ['thing']
+      expect(symbol_entity.represent(Object.new).keys).to eq [:thing]
+    end
+  end
+
+  def silence_stderr
+    original = $stderr
+    $stderr = StringIO.new
+    yield
+  ensure
+    $stderr = original
+  end
+end

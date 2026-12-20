@@ -30,3 +30,6 @@ require 'bundler'
 Bundler.require :default, :test
 
 RSpec.configure(&:raise_errors_for_deprecations!)
+
+# Keep the suite silent; the specs for the setting itself exercise the other modes.
+Grape::Entity.symbolize_root_keys = false
