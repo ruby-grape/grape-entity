@@ -323,10 +323,10 @@ module Grape
 
     # This allows you to set a root element name for your representation.
     #
-    # @param plural   [String] the root key to use when representing
+    # @param plural   [String, Symbol] the root key to use when representing
     #   a collection of objects. If missing or nil, no root key will be used
     #   when representing collections of objects.
-    # @param singular [String] the root key to use when representing
+    # @param singular [String, Symbol] the root key to use when representing
     #   a single object. If missing or nil, no root key will be used when
     #   representing an individual object.
     #
@@ -335,7 +335,7 @@ module Grape
     #   module API
     #     module Entities
     #       class User < Grape::Entity
-    #         root 'users', 'user'
+    #         root :users, :user
     #         expose :id
     #       end
     #     end
@@ -431,7 +431,7 @@ module Grape
     # @param options [Hash] Options that will be passed through to each entity
     #   representation.
     #
-    # @option options :root [String or false] override the default root name set for the entity.
+    # @option options :root [String, Symbol, nil, false] override the default root name set for the entity.
     #   Pass nil or false to represent the object or objects with no root name
     #   even if one is defined for the entity.
     # @option options :serializable [true or false] when true a serializable Hash will be returned

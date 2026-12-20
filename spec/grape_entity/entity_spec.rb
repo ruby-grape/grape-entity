@@ -1762,6 +1762,24 @@ describe Grape::Entity do
         end
       end
 
+      context 'with symbol root keys' do
+        before(:each) do
+          subject.root :things, :thing
+        end
+
+        it 'preserves the singular symbol for a single object' do
+          expect(subject.represent(Object.new).keys).to eq [:thing]
+        end
+
+        it 'preserves the plural symbol for a collection' do
+          expect(subject.represent([Object.new]).keys).to eq [:things]
+        end
+
+        it 'preserves a symbol passed as a root override' do
+          expect(subject.represent(Object.new, root: :foo).keys).to eq [:foo]
+        end
+      end
+
       context 'with singular root key' do
         before(:each) do
           subject.root nil, 'thing'

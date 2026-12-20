@@ -186,10 +186,12 @@ end
 #### Collection Exposure
 
 Use `root(plural, singular = nil)` to expose an object or a collection of objects with a root key.
+The Ruby hash returned by `represent` preserves the root key as a string or symbol.
+Use the same key type throughout, especially with `merge: true`, because Ruby treats `"users"` and `:users` as distinct keys.
 
 ```ruby
-root 'users', 'user'
-expose :id, :name, ...
+root :users, :user
+expose :id, :name
 ```
 
 By default every object of a collection is wrapped into an instance of your `Entity` class.
