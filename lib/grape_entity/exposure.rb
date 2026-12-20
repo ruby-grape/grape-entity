@@ -55,15 +55,12 @@ module Grape
         def expose_nil_condition(attribute, options)
           Condition.new_unless(
             proc do |object, entity_options|
-              if options[:proc].nil?
-                delegator = Delegator.new(object)
-                if is_a?(Grape::Entity) && delegator.accepts_options?
-                  delegator.delegate(attribute, **self.class.delegation_opts).nil?
-                else
-                  delegator.delegate(attribute).nil?
-                end
-              else
+              if options[:proc]
                 exec_with_object(entity_options, &options[:proc]).nil?
+              elsif is_a?(Grape::Entity)
+                delegate_attribute(attribute).nil?
+              else
+                Delegator.new(object).delegate(attribute).nil?
               end
             end
           )
