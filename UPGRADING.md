@@ -9,7 +9,10 @@ Checks such as `result.is_a?(Grape::Entity::Exposure::NestingExposure::OutputBui
 See [#408](https://github.com/ruby-grape/grape-entity/pull/408) for more information.
 
 `represent` now always returns the root key as a `Symbol`, whether the root is declared with `root 'users', 'user'`, `root :users, :user` or passed as `represent(obj, root: 'users')`. Previously a `String` root was returned as a `String`.
-JSON output is unchanged. Code that reads the Ruby hash directly must switch from `representation['users']` to `representation[:users]`.
+
+Code that reads the Ruby hash directly must switch from `representation['users']` to `representation[:users]`.
+Serialized JSON is unchanged on its own, but code that merges the result into a hash keyed by the `String` (for example `{ 'users' => [] }.merge(Entity.represent(...))`, or `body('users' => ...)` followed by `present ..., with: Entity` in Grape) now ends up with both `'users'` and `:users`. Newer versions of the `json` gem raise on such duplicate keys, older ones emit them twice. Use the `Symbol` key on your side as well.
+The `root:` option of Grape's `present` is applied by Grape, not by Grape Entity, and keeps the type you pass.
 
 See [#416](https://github.com/ruby-grape/grape-entity/pull/416) for more information.
 

@@ -1,4 +1,4 @@
-### 1.1.1 (Next)
+### 1.2.0 (Next)
 
 #### Fixes
 
@@ -8,7 +8,7 @@
 
 #### Features
 
-* [#416](https://github.com/ruby-grape/grape-entity/pull/416): Return the root key as a `Symbol` from `represent`, whether it is declared as a `String` or a `Symbol`, so `root 'users'` and `root :users` produce the same Ruby hash. See [UPGRADING](UPGRADING.md#upgrading-to--120) - [@numbata](https://github.com/numbata).
+* [#416](https://github.com/ruby-grape/grape-entity/pull/416): **Breaking:** return the root key as a `Symbol` from `represent`, whether it is declared as a `String` or a `Symbol`, so `root 'users'` and `root :users` produce the same Ruby hash. See [UPGRADING](UPGRADING.md#upgrading-to--120) - [@numbata](https://github.com/numbata).
 * [#408](https://github.com/ruby-grape/grape-entity/pull/408): Return a plain `Hash`/`Array` from `serializable_hash` and `represent(..., serializable: true)` instead of an `OutputBuilder` for faster serialization. `Hash === result`, `Array === result` and `case`/`when` against the result now match - [@a5-stable](https://github.com/a5-stable).
 * Your contribution here.
 

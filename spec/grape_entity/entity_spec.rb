@@ -1792,8 +1792,19 @@ describe Grape::Entity do
           string_entity = Class.new(Grape::Entity) { root 'things', 'thing' }
           symbol_entity = Class.new(Grape::Entity) { root :things, :thing }
 
-          expect(string_entity.represent(Object.new).keys).to eq symbol_entity.represent(Object.new).keys
-          expect(string_entity.represent([Object.new]).keys).to eq symbol_entity.represent([Object.new]).keys
+          expect(string_entity.represent(Object.new).keys).to eq [:thing]
+          expect(symbol_entity.represent(Object.new).keys).to eq [:thing]
+          expect(string_entity.represent([Object.new]).keys).to eq [:things]
+          expect(symbol_entity.represent([Object.new]).keys).to eq [:things]
+        end
+
+        it 'returns the bare object when the root override is nil' do
+          subject.root :things, :thing
+          expect(subject.represent(Object.new, root: nil)).to be_kind_of(subject)
+        end
+
+        it 'leaves a root override that is not a String or Symbol as given' do
+          expect(subject.represent(Object.new, root: 1).keys).to eq [1]
         end
 
         it 'returns a symbol key for a string root override' do

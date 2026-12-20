@@ -330,6 +330,8 @@ module Grape
     #   a single object. If missing or nil, no root key will be used when
     #   representing an individual object.
     #
+    # The root key is returned as a Symbol by {.represent}, whichever type is given here.
+    #
     # @example Entity Definition
     #
     #   module API
@@ -433,7 +435,7 @@ module Grape
     #
     # @option options :root [String, Symbol, nil, false] override the default root name set for the entity.
     #   Pass nil or false to represent the object or objects with no root name
-    #   even if one is defined for the entity.
+    #   even if one is defined for the entity. The key of the returned Hash is always a Symbol.
     # @option options :serializable [true or false] when true a serializable Hash will be returned
     #
     # @option options :only [Array] all the fields that should be returned
@@ -451,7 +453,8 @@ module Grape
 
       root_element = options[:root] if options.key?(:root)
 
-      root_element ? { root_element.to_sym => inner } : inner
+      root_element = root_element.to_sym if root_element.respond_to?(:to_sym)
+      root_element ? { root_element => inner } : inner
     end
 
     # This method returns the entity's root or collection root node, or its parent's
