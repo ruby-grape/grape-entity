@@ -8,10 +8,11 @@ describe Grape::Entity, '.symbolize_root_keys' do
 
   around do |example|
     original = described_class.symbolize_root_keys
-    Grape::Entity::RootKey.instance_variable_set(:@warned, false)
+    Grape::Entity::RootKey.reset_warning!
     example.run
   ensure
     described_class.symbolize_root_keys = original
+    Grape::Entity::RootKey.reset_warning!
   end
 
   context 'when unset' do
@@ -86,6 +87,35 @@ describe Grape::Entity, '.symbolize_root_keys' do
     it 'merges the output of String and Symbol declarations under one key' do
       merged = string_entity.represent([Object.new]).merge(symbol_entity.represent([Object.new]))
       expect(merged.keys).to eq [:things]
+    end
+  end
+
+  context 'when set from a subclass' do
+    let(:base) { Class.new(described_class) }
+
+    it 'changes the same process-wide setting' do
+      base.symbolize_root_keys = true
+
+      expect(described_class.symbolize_root_keys).to be true
+      expect(string_entity.represent(Object.new).keys).to eq [:thing]
+    end
+
+    it 'reads the same value from every subclass' do
+      described_class.symbolize_root_keys = false
+
+      expect(base.symbolize_root_keys).to be false
+      expect(string_entity.symbolize_root_keys).to be false
+    end
+  end
+
+  context 'when the warning is printed' do
+    before { described_class.symbolize_root_keys = nil }
+
+    it 'names the entity and the root key' do
+      entity = Class.new(described_class) { root 'users', 'user' }
+      stub_const('UserEntity', entity)
+
+      expect { UserEntity.represent(Object.new) }.to output(/`UserEntity` returns the String root key 'user'/).to_stderr
     end
   end
 
