@@ -8,11 +8,9 @@ describe Grape::Entity, '.symbolize_root_keys' do
 
   around do |example|
     original = described_class.symbolize_root_keys
-    Grape::Entity::RootKey.reset_warning!
     example.run
   ensure
     described_class.symbolize_root_keys = original
-    Grape::Entity::RootKey.reset_warning!
   end
 
   context 'when unset' do
@@ -33,7 +31,7 @@ describe Grape::Entity, '.symbolize_root_keys' do
     it 'warns once per entity and root key, and names the setting' do
       expect { string_entity.represent(Object.new) }.to output(/symbolize_root_keys = true/).to_stderr
       expect { string_entity.represent(Object.new) }.not_to output.to_stderr
-      expect { string_entity.represent([Object.new]) }.to output(/'things'/).to_stderr
+      expect { string_entity.represent([Object.new]) }.to output(/"things"/).to_stderr
       expect { string_entity.represent([Object.new]) }.not_to output.to_stderr
     end
 
@@ -43,8 +41,27 @@ describe Grape::Entity, '.symbolize_root_keys' do
       expect { other_entity.represent(Object.new) }.to output(/thing/).to_stderr
     end
 
-    it 'warns for a String root override' do
-      expect { symbol_entity.represent(Object.new, root: 'foo') }.to output(/DEPRECATION WARNING/).to_stderr
+    it 'remembers the original root if the caller changes the String' do
+      key = +'old'
+      expect { string_entity.represent({}, root: key) }.to output(/"old"/).to_stderr
+      key.replace('new')
+      expect { string_entity.represent({}, root: 'old') }.not_to output.to_stderr
+      expect { string_entity.represent({}, root: key) }.to output(/"new"/).to_stderr
+    end
+
+    it 'forgets old warnings when overrides keep changing' do
+      expect do
+        33.times { |i| string_entity.represent({}, root: i.to_s) }
+      end.to output(/"32"/).to_stderr
+      expect { string_entity.represent({}, root: '32') }.not_to output.to_stderr
+      expect { string_entity.represent({}, root: '0') }.to output(/"0"/).to_stderr
+    end
+
+    it 'escapes a root override in the warning without changing its encoding' do
+      key = "a\nb".encode('UTF-16LE')
+      expect do
+        expect(symbol_entity.represent({}, root: key).keys).to eq [key]
+      end.to output(/"a\\nb"/).to_stderr
     end
 
     it 'raises for every offending entity when the deprecator is set to raise' do
@@ -57,10 +74,11 @@ describe Grape::Entity, '.symbolize_root_keys' do
       Grape::Entity.deprecator.behavior = original
     end
 
-    it 'can be silenced through the deprecator' do
+    it 'still warns after the deprecator is silenced temporarily' do
       expect do
         Grape::Entity.deprecator.silence { string_entity.represent(Object.new) }
       end.not_to output.to_stderr
+      expect { string_entity.represent(Object.new) }.to output(/"thing"/).to_stderr
     end
 
     it 'does not warn for Symbol roots, a disabled root or an entity without a root' do
@@ -138,7 +156,7 @@ describe Grape::Entity, '.symbolize_root_keys' do
       entity = Class.new(described_class) { root 'users', 'user' }
       stub_const('UserEntity', entity)
 
-      expect { UserEntity.represent(Object.new) }.to output(/`UserEntity` returns the String root key 'user'/).to_stderr
+      expect { UserEntity.represent(Object.new) }.to output(/`UserEntity` returns the String root key "user"/).to_stderr
     end
   end
 

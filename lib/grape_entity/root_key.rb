@@ -1,70 +1,56 @@
 # frozen_string_literal: true
 
-require 'set'
+require 'active_support/core_ext/class/attribute_accessors'
+require 'active_support/deprecation'
 
 module Grape
   class Entity
-    # Controls the type of the root key in the Hash returned by +represent+. Set it on
-    # +Grape::Entity+ (a write from a subclass changes the same, process-wide setting).
-    #
-    # * +nil+ (default): the key is returned as declared. A String root prints a warning
-    #   once per entity and root key, because the key will become a Symbol in 2.0.
-    # * +true+: the key is always a Symbol, whether it is declared as a String or a Symbol.
-    # * +false+: the key is returned as declared, without the warning.
-    #
-    # Use exactly +true+, +false+ or +nil+; any other value counts as +true+.
-    def self.symbolize_root_keys
-      RootKey.symbolize
-    end
+    # Process-wide. The default (nil) preserves String keys and warns.
+    # Set to true for Symbol keys or false to keep Strings without warning.
+    cattr_accessor :symbolize_root_keys, instance_reader: false, instance_writer: false
 
-    def self.symbolize_root_keys=(value)
-      RootKey.symbolize = value
-    end
+    DEPRECATOR = if ActiveSupport::Deprecation.respond_to?(:new)
+                   ActiveSupport::Deprecation.new('2.0', 'Grape Entity')
+                 else
+                   ActiveSupport::Deprecation.dup # Active Support 3.x uses a module
+                 end
+    ROOT_WARNING_LIMIT = 32
+    private_constant :DEPRECATOR, :ROOT_WARNING_LIMIT
 
-    # The deprecator used for the String root key warning. Apps can route it, silence
-    # it or make it raise, like Grape's own deprecator (+Grape.deprecator+).
-    #
-    #   Grape::Entity.deprecator.behavior = :raise
-    #   Grape::Entity.deprecator.silence { ... }
-    def self.deprecator
-      RootKey::DEPRECATOR
-    end
+    class << self
+      def deprecator
+        DEPRECATOR
+      end
 
-    # @api private
-    module RootKey
-      DEPRECATOR = ActiveSupport::Deprecation.new('2.0', 'Grape Entity')
-      LIB_DIR = "#{File.expand_path('..', __dir__)}/".freeze
+      private
 
-      class << self
-        attr_accessor :symbolize
+      def normalize_root_key(key)
+        return key if key.is_a?(Symbol)
 
-        def normalize(key, entity)
-          return key if key.is_a?(Symbol)
-          return key.respond_to?(:to_sym) ? key.to_sym : key if @symbolize
+        symbolize = symbolize_root_keys
+        return key.to_sym if symbolize && key.respond_to?(:to_sym)
 
-          warn_once(key, entity) if @symbolize.nil? && key.is_a?(String)
-          key
-        end
+        warn_string_root(key) if symbolize.nil? && key.is_a?(String)
+        key
+      end
 
-        def reset_warning!
-          @warned = Set.new
-        end
+      def warn_string_root(key)
+        @warned_root_keys ||= {}
+        return if @warned_root_keys.key?(key) || deprecator.silenced
 
-        private
+        # A Hash snapshots String keys. Bound dynamic overrides on the entity itself
+        # so warning history can be collected when the class is reloaded.
+        @warned_root_keys[key.to_s] = true
+        @warned_root_keys.shift if @warned_root_keys.size > ROOT_WARNING_LIMIT
 
-        # Warns once per entity and root key. The pair is recorded before the
-        # deprecator runs, so a warning that raises or is silenced is not repeated.
-        def warn_once(key, entity)
-          @warned ||= Set.new
-          return unless @warned.add?([entity, key])
-
-          DEPRECATOR.warn(
-            "`#{entity}` returns the String root key '#{key}' from `represent`. " \
-            'Root keys become Symbols in 2.0. Set `Grape::Entity.symbolize_root_keys = true` to opt in now, ' \
-            'or `= false` to keep Strings and silence this warning (shown once per entity and root key).',
-            caller_locations.reject { |location| location.path.start_with?(LIB_DIR) }
-          )
-        end
+        # Skip warn_string_root, normalize_root_key and represent.
+        callstack = ActiveSupport::VERSION::MAJOR < 5 ? caller(3) : caller_locations(3)
+        deprecator.warn(
+          "`#{self}` returns the String root key #{key.inspect} from `represent`. " \
+          'Root keys become Symbols in 2.0. Set `Grape::Entity.symbolize_root_keys = true` to opt in now, ' \
+          'or `= false` to keep Strings.',
+          callstack
+        )
       end
     end
   end
