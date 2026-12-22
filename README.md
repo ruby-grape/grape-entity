@@ -186,12 +186,11 @@ end
 #### Collection Exposure
 
 Use `root(plural, singular = nil)` to expose an object or a collection of objects with a root key.
-The root key may be a String or a Symbol, and the Ruby hash returned by `represent` uses it as declared: `root 'users'` gives `'users'` and `root :users` gives `:users`.
-Serialized JSON is the same either way, but Ruby treats `"users"` and `:users` as distinct keys, so mixing the two when you merge or compare `represent` output gives two keys.
+The Ruby hash returned by `represent` preserves the root key as a string or symbol.
+Use the same key type throughout, especially with `merge: true`, because Ruby treats `"users"` and `:users` as distinct keys.
 
-Set `Grape::Entity.symbolize_root_keys = true` to always get a Symbol root key, like the keys declared with `expose`. This will be the default in 2.0.
-Until then a String root prints a one-time deprecation warning the first time it is represented; set the option to `false` to keep Strings and silence it. The setting is process-wide: set it once, on `Grape::Entity`.
-The `root:` option of Grape's `present` is applied by Grape itself and keeps the type you pass.
+String roots now trigger a deprecation warning. Set `Grape::Entity.symbolize_root_keys = true` to use symbol roots across all entities.
+This will be the [default in 2.0](UPGRADING.md#upgrading-to--120). Set it to `false` to keep string roots without warnings.
 
 ```ruby
 root :users, :user

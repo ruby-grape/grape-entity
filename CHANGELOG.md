@@ -8,7 +8,7 @@
 
 #### Features
 
-* [#416](https://github.com/ruby-grape/grape-entity/pull/416): Add `Grape::Entity.symbolize_root_keys` to return `represent` root keys as Symbols, and warn once when a String root is represented without it, as Symbols become the default in 2.0. See [UPGRADING](UPGRADING.md#upgrading-to--120) - [@numbata](https://github.com/numbata).
+* [#416](https://github.com/ruby-grape/grape-entity/pull/416): Add `Grape::Entity.symbolize_root_keys` and warn about string roots before symbols become the default in 2.0. See [UPGRADING](UPGRADING.md#upgrading-to--120) - [@numbata](https://github.com/numbata).
 * [#408](https://github.com/ruby-grape/grape-entity/pull/408): Return a plain `Hash`/`Array` from `serializable_hash` and `represent(..., serializable: true)` instead of an `OutputBuilder` for faster serialization. `Hash === result`, `Array === result` and `case`/`when` against the result now match - [@a5-stable](https://github.com/a5-stable).
 * Your contribution here.
 
