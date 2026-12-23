@@ -8,6 +8,14 @@ Checks such as `result.is_a?(Grape::Entity::Exposure::NestingExposure::OutputBui
 
 See [#408](https://github.com/ruby-grape/grape-entity/pull/408) for more information.
 
+In 2.0, `represent` will use symbol keys by default for both `root` declarations and `root:` overrides. Grape's own `present(..., root: ...)` keeps the type you pass.
+Until then, `represent` preserves string roots and warns through `Grape::Entity.deprecator`. Each entity class remembers the last 32 keys it warned about. Set `Grape::Entity.symbolize_root_keys = false` to silence the warning.
+
+To migrate now, set `Grape::Entity.symbolize_root_keys = true` and change lookups such as `representation['users']` to `representation[:users]`.
+JSON stays the same unless a merge leaves both `'users'` and `:users` in the hash. For these duplicate keys, `json` 2.x emits both and `json` 3.1+ raises `JSON::GeneratorError`.
+
+See [#416](https://github.com/ruby-grape/grape-entity/pull/416) for more information.
+
 ### Upgrading to >= 1.1.0
 
 `multi_json` gem is no longer a runtime dependency. Applications that relied on a configured `MultiJson` adapter should add it to their own `Gemfile`.

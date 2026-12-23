@@ -451,7 +451,7 @@ module Grape
 
       root_element = options[:root] if options.key?(:root)
 
-      root_element ? { root_element => inner } : inner
+      root_element ? { normalize_root_key(root_element) => inner } : inner
     end
 
     # This method returns the entity's root or collection root node, or its parent's

@@ -189,6 +189,9 @@ Use `root(plural, singular = nil)` to expose an object or a collection of object
 The Ruby hash returned by `represent` preserves the root key as a string or symbol.
 Use the same key type throughout, especially with `merge: true`, because Ruby treats `"users"` and `:users` as distinct keys.
 
+String roots now trigger a deprecation warning. Set `Grape::Entity.symbolize_root_keys = true` to use symbol roots across all entities.
+This will be the [default in 2.0](UPGRADING.md#upgrading-to--120). Set it to `false` to keep string roots without warnings.
+
 ```ruby
 root :users, :user
 expose :id, :name
