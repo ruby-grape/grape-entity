@@ -38,11 +38,6 @@ module Grape
         @warned_root_keys ||= {}
         return if @warned_root_keys.key?(key) || deprecator.silenced
 
-        # A Hash snapshots String keys. Bound dynamic overrides on the entity itself
-        # so warning history can be collected when the class is reloaded.
-        @warned_root_keys[key.to_s] = true
-        @warned_root_keys.shift if @warned_root_keys.size > ROOT_WARNING_LIMIT
-
         # Skip warn_string_root, normalize_root_key and represent.
         callstack = ActiveSupport::VERSION::MAJOR < 5 ? caller(3) : caller_locations(3)
         deprecator.warn(
@@ -51,6 +46,13 @@ module Grape
           'or `= false` to keep Strings.',
           callstack
         )
+
+        # Record the key only after warn returns. Under :raise it throws, and the key
+        # must stay unrecorded so the next call throws again instead of going quiet.
+        # A Hash snapshots String keys. Bound dynamic overrides on the entity itself
+        # so warning history can be collected when the class is reloaded.
+        @warned_root_keys[key.to_s] = true
+        @warned_root_keys.shift if @warned_root_keys.size > ROOT_WARNING_LIMIT
       end
     end
   end

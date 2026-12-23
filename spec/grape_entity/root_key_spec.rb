@@ -64,6 +64,14 @@ describe Grape::Entity, '.symbolize_root_keys' do
     described_class.deprecator.behavior = original
   end
 
+  it 'keeps raising on repeated calls when the deprecator raises' do
+    original = described_class.deprecator.behavior
+    described_class.deprecator.behavior = proc { |message| raise message }
+    2.times { expect { entity.represent({}) }.to raise_error(RuntimeError, /"thing"/) }
+  ensure
+    described_class.deprecator.behavior = original
+  end
+
   it 'still warns after the deprecator is silenced temporarily' do
     expect { described_class.deprecator.silence { entity.represent({}) } }.not_to output.to_stderr
     expect { entity.represent({}) }.to output(/"thing"/).to_stderr
