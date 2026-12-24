@@ -701,6 +701,37 @@ Test API request/response as usual.
 
 Also see [Grape Entity Matchers](https://github.com/agileanimal/grape-entity-matchers).
 
+When comparing an entity with a parsed JSON response, remember that an entity
+instance's `as_json` is an alias for `serializable_hash`. This builds a Ruby
+representation, not the final JSON data. For example, a representation can
+still contain symbol keys and `Time` values.
+
+To obtain the JSON-shaped values, encode the represented object or collection
+with `to_json` and parse that JSON, just as you would parse a response body.
+
+```ruby
+require 'grape-entity'
+require 'json'
+
+class Change < Grape::Entity
+  expose :message
+  expose :occurred_at
+end
+
+at = Time.utc(2026, 1, 2, 3, 4, 5)
+changes = [{ message: 'Created', occurred_at: at }]
+
+Change.represent(changes, serializable: true)
+#=> [{ message: 'Created', occurred_at: at }]
+
+JSON.parse(Change.represent(changes).to_json)
+#=> [{ "message" => "Created", "occurred_at" => "2026-01-02T03:04:05.000Z" }]
+```
+
+The last example uses the default JSON time format. In API tests, you can use
+the parsed representation as the expected value when the endpoint uses the
+same exposed fields and JSON encoding settings.
+
 ## Project Resources
 
 * Need help? [Grape Google Group](http://groups.google.com/group/ruby-grape)
