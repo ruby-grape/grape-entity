@@ -70,19 +70,7 @@ module Grape
         end
 
         def serializable_value(entity, options)
-          partial_output = valid_value(entity, options)
-
-          if partial_output.respond_to?(:serializable_hash)
-            partial_output.serializable_hash
-          elsif partial_output.is_a?(Array) && partial_output.all? { |o| o.respond_to?(:serializable_hash) }
-            partial_output.map(&:serializable_hash)
-          elsif partial_output.is_a?(Hash)
-            partial_output.each do |key, value|
-              partial_output[key] = value.serializable_hash if value.respond_to?(:serializable_hash)
-            end
-          else
-            partial_output
-          end
+          serialize_value(valid_value(entity, options))
         end
 
         def valid_value(entity, options)
@@ -132,6 +120,20 @@ module Grape
         protected
 
         attr_reader :options
+
+        def serialize_value(partial_output)
+          if partial_output.respond_to?(:serializable_hash)
+            partial_output.serializable_hash
+          elsif partial_output.is_a?(Array) && partial_output.all? { |o| o.respond_to?(:serializable_hash) }
+            partial_output.map(&:serializable_hash)
+          elsif partial_output.is_a?(Hash)
+            partial_output.each do |key, value|
+              partial_output[key] = value.serializable_hash if value.respond_to?(:serializable_hash)
+            end
+          else
+            partial_output
+          end
+        end
       end
     end
   end
