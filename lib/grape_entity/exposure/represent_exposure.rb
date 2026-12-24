@@ -39,6 +39,19 @@ module Grape
                            end
         end
 
+        protected
+
+        def serialize_value(partial_output)
+          serialized = super
+          # A represented entity can be nonblank but serialize to nil.
+          if serialized.nil? && partial_output.respond_to?(:serializable_hash) &&
+             !@default_value.nil? && !partial_output.equal?(@default_value)
+            super(@default_value)
+          else
+            serialized
+          end
+        end
+
         private
 
         def using_options_for(options)

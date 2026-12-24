@@ -230,6 +230,65 @@ describe Grape::Entity do
         let(:b) { nil }
         let(:c) { 'value' }
 
+        context 'with a nested entity' do
+          let(:address_entity) { Class.new(Grape::Entity) { expose :city } }
+
+          it 'uses the default for a nil nested representation' do
+            subject.expose(:addresses, using: address_entity, default: [])
+
+            [{}, { addresses: nil }].each do |model|
+              entity = subject.represent(model)
+              expect(entity.serializable_hash).to eq(addresses: [])
+              expect(entity.as_json).to eq(addresses: [])
+              expect(JSON.parse(entity.to_json)).to eq('addresses' => [])
+              expect(subject.represent(model, serializable: true)).to eq(addresses: [])
+              expect(entity.value_for(:addresses)).to be_an_instance_of(address_entity)
+              expect(entity.value_for(:addresses).object).to be_nil
+            end
+          end
+
+          it 'preserves an explicitly false default' do
+            subject.expose(:address, using: address_entity, default: false)
+
+            expect(subject.represent({ address: nil }).serializable_hash).to eq(address: false)
+          end
+
+          it 'leaves valid nested representations unchanged' do
+            subject.expose(:addresses, using: address_entity, default: ['default'])
+
+            expect(subject.represent({ addresses: [{ city: 'Paris' }] }).as_json).to eq(addresses: [{ city: 'Paris' }])
+            expect(subject.represent({ addresses: [nil] }).as_json).to eq(addresses: [nil])
+            expect(subject.represent({ addresses: [] }).as_json).to eq(addresses: ['default'])
+          end
+
+          it 'leaves a nil result without a default and a safe missing attribute unchanged' do
+            subject.expose(:address, using: address_entity)
+            subject.expose(:missing, using: address_entity, safe: true, default: [])
+
+            model = Struct.new(:address).new(nil)
+            expect(subject.represent(model).serializable_hash).to eq(address: nil, missing: nil)
+          end
+
+          it 'does not replace a nonnil rooted nested representation' do
+            wrapped_entity = Class.new(address_entity) do
+              def self.represent(objects, options = {})
+                { address: super }
+              end
+            end
+            subject.expose(:address, using: wrapped_entity, default: [])
+
+            expect(subject.represent({ address: nil }).as_json).to eq(address: { address: nil })
+          end
+
+          it 'serializes a default already chosen before serialization only once' do
+            default = double
+            expect(default).to receive(:serializable_hash).once.and_return(nil)
+            subject.expose(:addresses, using: address_entity, default: default)
+
+            expect(subject.represent({ addresses: [] }).serializable_hash).to eq(addresses: nil)
+          end
+        end
+
         context 'when model is a PORO' do
           let(:model) { Model.new(a, b, c) }
 
