@@ -262,6 +262,16 @@ describe Grape::Entity do
               subject.expose(:c, default: 'c')
               expect(subject.represent(model).serializable_hash).to eq(a: 'a', b: false, c: 'value')
             end
+
+            it 'keeps false instead of the default value' do
+              subject.expose(:a, default: true)
+              expect(subject.represent(Model.new(false, nil, nil)).serializable_hash).to eq(a: false)
+            end
+
+            it 'exposes default values for empty attributes' do
+              subject.expose(:a, :b, default: 'a')
+              expect(subject.represent(Model.new('', [], nil)).serializable_hash).to eq(a: 'a', b: 'a')
+            end
           end
 
           context 'when default option is set and block passed' do
