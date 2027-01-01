@@ -181,6 +181,7 @@ module Grape
     #   automatically be transformed into a representation that will receive the same
     #   options as the parent entity when called. Note that arrays are fine here and
     #   will automatically be detected and handled appropriately.
+    # @option options :with Alias for :using; accepts the same presenter for a single object or an array.
     # @option options :proc If you pass a Proc into this option, it will
     #   be used directly to determine the value for that attribute. It
     #   will be called with the represented object as well as the
