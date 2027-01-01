@@ -8,6 +8,10 @@ Checks such as `result.is_a?(Grape::Entity::Exposure::NestingExposure::OutputBui
 
 See [#408](https://github.com/ruby-grape/grape-entity/pull/408) for more information.
 
+For `expose :x, using: E, default: v`, a nil `x` now renders as `v` instead of `null`
+in `serializable_hash`, `as_json` and `to_json`, as it already does with
+`represent(..., serializable: true)`. Merged exposures (`merge: true`) are unchanged.
+
 ### Upgrading to >= 1.1.0
 
 `multi_json` gem is no longer a runtime dependency. Applications that relied on a configured `MultiJson` adapter should add it to their own `Gemfile`.
