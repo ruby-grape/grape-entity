@@ -156,10 +156,18 @@ expose :ip, unless: ... # the opposite of :if
 
 #### Safe Exposure
 
-Don't raise an exception and expose as nil, even if the :x cannot be evaluated.
+For a plain attribute exposure, `safe: true` prevents a missing attribute from raising an exception. By default, the exposed value is `nil`.
 
 ```ruby
 expose :ip, safe: true
+```
+
+This does not rescue exceptions raised while evaluating an attribute or running an exposure block. If an association can be `nil`, handle that inside the block:
+
+```ruby
+expose :street do |instance|
+  instance.address&.street
+end
 ```
 
 #### Nested Exposure
