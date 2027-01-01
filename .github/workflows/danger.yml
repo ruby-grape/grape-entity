@@ -6,8 +6,9 @@ on:
 
 jobs:
   danger:
-    uses: danger/danger-pr-comment/.github/workflows/danger-run.yml@v0.2.0
+    uses: danger/danger-pr-comment/.github/workflows/danger-run.yml@v0.4.0
     secrets: inherit
     with:
       ruby-version: '3.4'
       bundler-cache: true
+      gemfile: gemfiles/danger/Gemfile

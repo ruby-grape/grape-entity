@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-source 'http://rubygems.org'
+source 'https://rubygems.org'
 
 gemspec
 
@@ -14,6 +14,7 @@ group :development, :test do
   gem 'pry-byebug' unless RUBY_PLATFORM.eql?('java') || RUBY_ENGINE.eql?('rbx')
   gem 'rack-test'
   gem 'rake'
+  gem 'rexml' # required by maruku
   gem 'rspec', '~> 3.9'
   gem 'rubocop', '~> 1.90' # the disable-next directive needs 1.90
   gem 'yard'
@@ -21,11 +22,6 @@ end
 
 group :test do
   gem 'coveralls_reborn', require: false
-  gem 'danger', require: false
-  gem 'danger-changelog', require: false
-  gem 'danger-pr-comment', require: false
-  # danger 9.6 references Git::Base, which git 6 no longer loads eagerly; drop once danger supports git 6
-  gem 'git', '< 6'
   gem 'growl'
   gem 'guard'
   gem 'guard-bundler'
