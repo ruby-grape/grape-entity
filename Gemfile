@@ -21,11 +21,6 @@ end
 
 group :test do
   gem 'coveralls_reborn', require: false
-  gem 'danger', require: false
-  gem 'danger-changelog', require: false
-  gem 'danger-pr-comment', '~> 0.4.0', require: false
-  # danger 9.6 references Git::Base, which git 6 no longer loads eagerly; drop once danger supports git 6
-  gem 'git', '< 6'
   gem 'growl'
   gem 'guard'
   gem 'guard-bundler'

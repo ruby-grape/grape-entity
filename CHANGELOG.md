@@ -4,7 +4,7 @@
 
 * [#415](https://github.com/ruby-grape/grape-entity/pull/415): Document how strings and symbols are used as root keys in Ruby representations - [@Alind1007](https://github.com/Alind1007).
 * [#411](https://github.com/ruby-grape/grape-entity/pull/411): Fix CI on Ruby 3.0 (pin `json` below 3.0, `git` below 6, newer RuboCop directives), add Ruby 4.0 to the test matrix - [@numbata](https://github.com/numbata).
-* [#427](https://github.com/ruby-grape/grape-entity/pull/427): Update danger-pr-comment workflows to 0.4.0 from the `danger` organization - [@dblock](https://github.com/dblock).
+* [#427](https://github.com/ruby-grape/grape-entity/pull/427): Update danger-pr-comment to 0.4.0, have Dependabot update the Danger gems and workflows together, fix mismatched CHANGELOG links - [@dblock](https://github.com/dblock), [@numbata](https://github.com/numbata).
 * Your contribution here.
 
 #### Features
@@ -255,7 +255,7 @@
 
 * [#114](https://github.com/ruby-grape/grape-entity/pull/114): Added 'only' option that selects which attributes should be returned - [@estevaoam](https://github.com/estevaoam).
 * [#115](https://github.com/ruby-grape/grape-entity/pull/115): Allowing 'root' to be inherited from parent to child entities - [@guidoprincess](https://github.com/guidoprincess).
-* [#122](https://github.com/ruby-grape/grape-entity/pull/122): Sublcassed Entity#documentation properly handles unexposed params - [@dan-corneanu](https://github.com/dan-corneanu).
+* [#122](https://github.com/ruby-grape/grape-entity/pull/122): Subclassed Entity#documentation properly handles unexposed params - [@dan-corneanu](https://github.com/dan-corneanu).
 * [#134](https://github.com/ruby-grape/grape-entity/pull/134): Subclasses no longer affected in all cases by `unexpose` in parent - [@etehtsea](https://github.com/etehtsea).
 * [#135](https://github.com/ruby-grape/grape-entity/pull/135): Added `except` option - [@dan-corneanu](https://github.com/dan-corneanu).
 * [#136](https://github.com/ruby-grape/grape-entity/pull/136): Allow for strings in `only` and `except` options - [@bswinnerton](https://github.com/bswinnerton).

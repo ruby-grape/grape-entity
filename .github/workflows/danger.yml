@@ -11,3 +11,4 @@ jobs:
     with:
       ruby-version: '3.4'
       bundler-cache: true
+      gemfile: gemfiles/danger/Gemfile
