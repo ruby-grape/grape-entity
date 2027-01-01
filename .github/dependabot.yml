@@ -19,7 +19,7 @@ updates:
     assignees:
       - "LeFnord"
   - package-ecosystem: "bundler"
-    # The Danger gems and workflows must move together.
+    # The Danger gems and workflows must move together, so both join the GitHub Actions group.
     directory: "/gemfiles/danger"
     multi-ecosystem-group: ci-tooling
     patterns: ["*"]

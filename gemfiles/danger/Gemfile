@@ -3,8 +3,6 @@
 # Dependabot updates these together with the Danger workflows, see .github/dependabot.yml.
 source 'https://rubygems.org'
 
-gem 'danger', '~> 9.6', require: false
+gem 'danger', '~> 9.6', '>= 9.6.2', require: false # first release that loads with git 6
 gem 'danger-changelog', '~> 1.0', require: false
 gem 'danger-pr-comment', '~> 0.4.0', require: false
-# danger 9.6 references Git::Base, which git 6 no longer loads eagerly; drop once danger supports git 6
-gem 'git', '< 6'
