@@ -14,6 +14,7 @@ group :development, :test do
   gem 'pry-byebug' unless RUBY_PLATFORM.eql?('java') || RUBY_ENGINE.eql?('rbx')
   gem 'rack-test'
   gem 'rake'
+  gem 'rexml' # required by maruku
   gem 'rspec', '~> 3.9'
   gem 'rubocop', '~> 1.90' # the disable-next directive needs 1.90
   gem 'yard'
